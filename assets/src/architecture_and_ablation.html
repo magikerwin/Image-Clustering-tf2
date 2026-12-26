@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF; color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    padding: 24px 32px 24px; width: 1000px; height: 520px; overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 18px; }
+  .cols { display: flex; gap: 36px; align-items: flex-start; }
+  .left { width: 550px; }
+  .right { width: 350px; border-left: 1px solid #D8DCE0; padding-left: 26px; }
+  .subhead { font-size: 12.5px; font-weight: 600; color: #111111; margin-bottom: 6px; }
+  .note { font-size: 11px; color: #575B5F; line-height: 1.4; margin-bottom: 10px; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: #575B5F; margin-bottom: 4px; }
+  .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+  .ab-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid #D8DCE0; }
+</style></head>
+<body>
+  <h1>Shared 422K-param encoder drives reconstruction, KL sharpening, and contrastive alignment</h1>
+  <div class="cols">
+    <div class="left">
+      <div class="subhead">One strided CNN encoder across three unsupervised objectives</div>
+      <svg width="550" height="236" viewBox="0 0 560 236">
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="#575B5F" stroke-width="1.4" stroke-linecap="round"/>
+          </marker>
+        </defs>
+        <!-- Input -->
+        <rect x="4" y="88" width="84" height="58" rx="6" fill="#F5F5F7" stroke="#D8DCE0" stroke-width="1.2"/>
+        <text x="46" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="#111111">28×28×1</text>
+        <text x="46" y="130" text-anchor="middle" font-size="10.5" fill="#575B5F">input x</text>
+
+        <!-- Encoder -->
+        <line x1="88" y1="117" x2="118" y2="117" stroke="#575B5F" stroke-width="1.4" marker-end="url(#arr)"/>
+        <rect x="122" y="76" width="128" height="82" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+        <text x="186" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">Conv Encoder</text>
+        <text x="186" y="119" text-anchor="middle" font-size="10.5" fill="#575B5F">Conv32 → Conv64</text>
+        <text x="186" y="134" text-anchor="middle" font-size="10.5" fill="#575B5F">FC128 → Linear 10-D</text>
+        <text x="186" y="149" text-anchor="middle" font-size="9.5" fill="#0369a1" font-weight="600">421,642 params</text>
+
+        <!-- Branches -->
+        <path d="M250 100 C276 100, 276 38, 304 38" fill="none" stroke="#575B5F" stroke-width="1.4" marker-end="url(#arr)"/>
+        <line x1="250" y1="117" x2="304" y2="117" stroke="#b82d10" stroke-width="1.6" marker-end="url(#arr)"/>
+        <path d="M250 134 C276 134, 276 196, 304 196" fill="none" stroke="#0b7a75" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Branch 1: Decoder / MSE -->
+        <rect x="308" y="12" width="244" height="54" rx="6" fill="#FFFFFF" stroke="#D8DCE0" stroke-width="1.2"/>
+        <text x="322" y="34" font-size="11.5" font-weight="700" fill="#111111">Conv Decoder (anchor)</text>
+        <text x="322" y="51" font-size="10.5" fill="#575B5F">γ · MSE(x, x̂) preserves stroke manifold</text>
+
+        <!-- Branch 2: Student-t + KL -->
+        <rect x="308" y="88" width="244" height="58" rx="6" fill="#FFFFFF" stroke="#b82d10" stroke-width="1.5"/>
+        <text x="322" y="111" font-size="11.5" font-weight="700" fill="#b82d10">Student-t q → target p</text>
+        <text x="322" y="129" font-size="10.5" fill="#575B5F">KL(P ‖ Q) sharpens clusters; DEC sets γ=0</text>
+
+        <!-- Branch 3: SimCLR-Lite -->
+        <rect x="308" y="168" width="244" height="56" rx="6" fill="#FFFFFF" stroke="#0b7a75" stroke-width="1.4"/>
+        <text x="322" y="191" font-size="11.5" font-weight="700" fill="#0b7a75">2-View Projection Head (+BN)</text>
+        <text x="322" y="208" font-size="10.5" fill="#575B5F">NT-Xent (zoom-crop/contrast/cutout)</text>
+      </svg>
+
+      <div class="ab-wrap">
+        <div class="subhead">MNIST unsupervised test accuracy (ACC, Hungarian-matched)</div>
+        <svg width="460" height="138" viewBox="0 0 460 138">
+          
+        <text x="0" y="22" font-size="11.5" fill="#111111" font-weight="500">Raw Pixels</text>
+        <rect x="96" y="13" width="280" height="10" rx="2" fill="#F1F5F9"/>
+        <rect x="96" y="13" width="154.1" height="10" rx="2" fill="#64748b"/>
+        <text x="384" y="22" font-size="11.5" fill="#64748b" font-weight="700">55.0%</text>
+        <text x="0" y="46" font-size="11.5" fill="#111111" font-weight="500">Conv-AE</text>
+        <rect x="96" y="37" width="280" height="10" rx="2" fill="#F1F5F9"/>
+        <rect x="96" y="37" width="175.0" height="10" rx="2" fill="#575B5F"/>
+        <text x="384" y="46" font-size="11.5" fill="#575B5F" font-weight="700">62.5%</text>
+        <text x="0" y="70" font-size="11.5" fill="#111111" font-weight="500">DEC (γ=0)</text>
+        <rect x="96" y="61" width="280" height="10" rx="2" fill="#F1F5F9"/>
+        <rect x="96" y="61" width="189.5" height="10" rx="2" fill="#9a5b00"/>
+        <text x="384" y="70" font-size="11.5" fill="#9a5b00" font-weight="700">67.7%</text>
+        <text x="0" y="94" font-size="11.5" fill="#111111" font-weight="500">IDEC (γ=15)</text>
+        <rect x="96" y="85" width="280" height="10" rx="2" fill="#F1F5F9"/>
+        <rect x="96" y="85" width="189.2" height="10" rx="2" fill="#b82d10"/>
+        <text x="384" y="94" font-size="11.5" fill="#b82d10" font-weight="700">67.6%</text>
+        <text x="0" y="118" font-size="11.5" fill="#111111" font-weight="500">SimCLR-Lite</text>
+        <rect x="96" y="109" width="280" height="10" rx="2" fill="#F1F5F9"/>
+        <rect x="96" y="109" width="148.8" height="10" rx="2" fill="#0b7a75"/>
+        <text x="384" y="118" font-size="11.5" fill="#0b7a75" font-weight="700">53.2%</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="subhead">Target sharpening on specimen #1078 (digit 4)</div>
+      <div class="note">
+        Squaring q and dividing by cluster soft-count amplifies the leading cluster without collapsing smaller ones.
+      </div>
+      <div class="legend">
+        <span><i style="background:#0369a1;opacity:0.72"></i>Soft q (Student-t)</span>
+        <span><i style="background:#b82d10"></i>Target p (sharpened)</span>
+      </div>
+      <svg width="328" height="266" viewBox="0 0 328 266">
+        <text x="30" y="14" font-size="10" fill="#575B5F" text-anchor="end">Digit</text>
+        <line x1="40" y1="20" x2="40" y2="255" stroke="#D8DCE0" stroke-width="1"/>
+        
+        <text x="30" y="37" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">0</text>
+        <rect x="40" y="26" width="8.4" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="34" width="0.9" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="54.4" y="37.5" font-size="10" fill="#575B5F">0.04 → 0.00</text>
+        <text x="30" y="60" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">1</text>
+        <rect x="40" y="49" width="8.1" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="57" width="1.2" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="54.1" y="60.5" font-size="10" fill="#575B5F">0.04 → 0.01</text>
+        <text x="30" y="83" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">2</text>
+        <rect x="40" y="72" width="7.7" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="80" width="0.8" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="53.7" y="83.5" font-size="10" fill="#575B5F">0.04 → 0.00</text>
+        <text x="30" y="106" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">3</text>
+        <rect x="40" y="95" width="8.7" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="103" width="0.6" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="54.7" y="106.5" font-size="10" fill="#575B5F">0.04 → 0.00</text>
+        <text x="30" y="129" font-size="11.5" font-weight="700" fill="#b82d10" text-anchor="end">4</text>
+        <rect x="40" y="118" width="129.4" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="126" width="205.0" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="251.0" y="129.5" font-size="10" fill="#575B5F">0.59 → 0.94</text>
+        <text x="30" y="152" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">5</text>
+        <rect x="40" y="141" width="6.1" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="149" width="0.8" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="52.1" y="152.5" font-size="10" fill="#575B5F">0.03 → 0.00</text>
+        <text x="30" y="175" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">6</text>
+        <rect x="40" y="164" width="13.6" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="172" width="2.5" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="59.6" y="175.5" font-size="10" fill="#575B5F">0.06 → 0.01</text>
+        <text x="30" y="198" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">7</text>
+        <rect x="40" y="187" width="11.7" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="195" width="2.0" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="57.7" y="198.5" font-size="10" fill="#575B5F">0.05 → 0.01</text>
+        <text x="30" y="221" font-size="11.5" font-weight="500" fill="#575B5F" text-anchor="end">8</text>
+        <rect x="40" y="210" width="9.0" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="218" width="1.1" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="55.0" y="221.5" font-size="10" fill="#575B5F">0.04 → 0.01</text>
+        <text x="30" y="244" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end">9</text>
+        <rect x="40" y="233" width="15.1" height="7" rx="1.5" fill="#0369a1" fill-opacity="0.72"/>
+        <rect x="40" y="241" width="2.9" height="7" rx="1.5" fill="#b82d10"/>
+        <text x="61.1" y="244.5" font-size="10" fill="#575B5F">0.07 → 0.01</text>
+      </svg>
+      <div class="note" style="margin-top:6px;border-top:1px solid #D8DCE0;padding-top:10px">
+        <strong style="color:#111111">Why γ=0 drifts:</strong> Without reconstruction anchoring, KL minimization can deform encoder geometry once early cluster borders contain mistakes.
+      </div>
+    </div>
+  </div>
+</body></html>
