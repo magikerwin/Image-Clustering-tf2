@@ -83,7 +83,7 @@ class DECModel:
         autoencoder: ConvAutoencoder,
         n_clusters: int = 10,
         alpha: float = 1.0,
-        rec_weight: float = 1.0,
+        rec_weight: float = 15.0,
     ) -> None:
         self.autoencoder = autoencoder
         self.encoder = autoencoder.encoder
@@ -116,7 +116,7 @@ class DECModel:
         """Seed Student-t centroids with k-Means++ on current encoder latents."""
         z = self.autoencoder.encode(x)
         labels, centroids, _ = kmeans_plusplus(
-            z, n_clusters=self.n_clusters, n_init=n_init, seed=seed
+            z, n_clusters=self.n_clusters, max_iter=60, n_init=n_init, seed=seed
         )
         self.clustering_layer.set_weights([centroids.astype(np.float32)])
         self._initialized = True
