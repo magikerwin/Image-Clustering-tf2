@@ -18,7 +18,7 @@ class ConvAutoencoder:
     def __init__(
         self,
         input_shape: tuple[int, int, int] = (28, 28, 1),
-        latent_dim: int = 16,
+        latent_dim: int = 10,
     ) -> None:
         h, w, c = input_shape
         if h % 4 != 0 or w % 4 != 0:
