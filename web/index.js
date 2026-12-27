@@ -428,9 +428,27 @@ function drawParadoxStage(ctx, W, H) {
 
         const diff = fs.image_28x28.map((row, r) => row.map((v, c) => Math.abs(v - fs.nearest_other_28x28[r][c])));
         const cards = [
-            { title: "#1078 · True 4", sub: "Query digit", mat: fs.image_28x28, mode: "violet", border: "#A78BFA" },
-            { title: "#4918 · Impostor 9", sub: `Nearest L2 = ${fs.nearest_other_l2.toFixed(3)}`, mat: fs.nearest_other_28x28, mode: "gray", border: "#FF5A2C" },
-            { title: "|Δ Pixel| Map", sub: "Only stroke shifts", mat: diff, mode: "diff", border: "#F59E0B" },
+            {
+                title: compact ? "#1078 (4)" : "#1078 · True 4",
+                sub: compact ? "True digit" : "Query digit",
+                mat: fs.image_28x28,
+                mode: "violet",
+                border: "#A78BFA",
+            },
+            {
+                title: compact ? "#4918 (9)" : "#4918 · Impostor 9",
+                sub: compact ? `L2 = ${fs.nearest_other_l2.toFixed(3)}` : `Nearest L2 = ${fs.nearest_other_l2.toFixed(3)}`,
+                mat: fs.nearest_other_28x28,
+                mode: "gray",
+                border: "#FF5A2C",
+            },
+            {
+                title: compact ? "|Δ Pixel|" : "|Δ Pixel| Map",
+                sub: compact ? "Stroke diff" : "Only stroke shifts",
+                mat: diff,
+                mode: "diff",
+                border: "#F59E0B",
+            },
         ];
 
         cards.forEach((card, i) => {
@@ -575,9 +593,13 @@ function drawSharpenStage(ctx, W, H) {
     const pw = W - padL - padR;
     const ph = H - padT - padB;
 
-    ctx.font = "700 11px ui-monospace, monospace";
+    const compact = W < 420;
+    ctx.font = compact ? "700 10px ui-monospace, monospace" : "700 11px ui-monospace, monospace";
     ctx.fillStyle = "#F4F0E6";
-    ctx.fillText(`Generalized Sharpening: p_j ∝ q_j^${state.beta.toFixed(2)} / f_j`, padL, 22);
+    const sharpenTitle = compact
+        ? `Sharpening: p_j ∝ q_j^${state.beta.toFixed(2)} / f_j`
+        : `Generalized Sharpening: p_j ∝ q_j^${state.beta.toFixed(2)} / f_j`;
+    ctx.fillText(sharpenTitle, padL, 22);
 
     [0, 0.25, 0.5, 0.75, 1.0].forEach((v) => {
         const gy = padT + ph * (1 - v);
