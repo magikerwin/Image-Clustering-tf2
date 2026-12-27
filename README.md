@@ -1,6 +1,7 @@
 # <img src="assets/logo.svg" width="28" height="28" align="absmiddle" alt="Image-Clustering-tf2" /> Deep Image Clustering in TensorFlow 2
 
 [![CI](https://github.com/magikerwin/Image-Clustering-tf2/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/Image-Clustering-tf2/actions/workflows/ci.yml)
+[**Lab →**](https://magikerwin.github.io/Image-Clustering-tf2/?v=1) · [**Report →**](https://magikerwin.github.io/Image-Clustering-tf2/?v=1#report)
 
 > Unofficial TensorFlow 2.16+ / Keras 3 implementations of unsupervised deep image clustering—Conv-Autoencoder, DEC, IDEC, and SimCLR-Lite—evaluated alongside pure-NumPy Hungarian accuracy, NMI, ARI, Silhouette, and a fixed TensorBoard Projector baseline on shared MNIST splits.
 
