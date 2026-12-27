@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image-Clustering-tf2 | Kerwin Studio</title>
+    <meta name="description" content="Interactive MNIST deep image clustering lab comparing Raw Pixels, Conv-Autoencoder, DEC, IDEC, SimCLR-Lite, and a supervised oracle." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='%23232634' stroke='%23F1F5F9' stroke-opacity='0.18' stroke-width='2'/%3E%3Ccircle cx='21' cy='22' r='8' fill='%23FF5214' fill-opacity='0.22' stroke='%23FF5214' stroke-width='2'/%3E%3Ccircle cx='43' cy='25' r='8' fill='%2338BDF8' fill-opacity='0.2' stroke='%2338BDF8' stroke-width='2'/%3E%3Ccircle cx='32' cy='42' r='8' fill='%232DD4BF' fill-opacity='0.2' stroke='%232DD4BF' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css?v=1" />
+</head>
+
+<body>
+    <div class="shell">
+        <nav class="top-bar" aria-label="Studio Navigation">
+            <div class="brand-group">
+                <a class="brand-mark" href="https://magikerwin.github.io/" aria-label="Kerwin Studio Home" title="Kerwin Studio | Image-Clustering-tf2">
+                    <svg viewBox="0 0 64 64" aria-hidden="true">
+                        <g fill="none" stroke="#F1F5F9" stroke-opacity="0.34" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 20 L11 12 L19 12" />
+                            <path d="M45 12 L53 12 L53 20" />
+                            <path d="M11 44 L11 52 L19 52" />
+                            <path d="M45 52 L53 52 L53 44" />
+                        </g>
+                        <g opacity="0.24" stroke="#F1F5F9" stroke-width="1.4" stroke-dasharray="2.5 2.5" fill="none">
+                            <line x1="21" y1="22" x2="43" y2="25" />
+                            <line x1="21" y1="22" x2="32" y2="42" />
+                            <line x1="43" y1="25" x2="32" y2="42" />
+                        </g>
+                        <circle cx="21" cy="22" r="8" fill="#FF5214" fill-opacity="0.18" stroke="#FF5214" stroke-width="1.8" />
+                        <circle cx="19" cy="20" r="2.2" fill="#FF5214" />
+                        <circle cx="24" cy="22.5" r="2.1" fill="#FF5214" />
+                        <circle cx="43" cy="25" r="8" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-width="1.8" />
+                        <circle cx="41.5" cy="22.5" r="2.1" fill="#38BDF8" />
+                        <circle cx="45.8" cy="25.5" r="2.1" fill="#38BDF8" />
+                        <circle cx="32" cy="42" r="8" fill="#2DD4BF" fill-opacity="0.16" stroke="#2DD4BF" stroke-width="1.8" />
+                        <circle cx="29.8" cy="40.8" r="2.1" fill="#2DD4BF" />
+                        <circle cx="35" cy="41.5" r="2.0" fill="#2DD4BF" />
+                    </svg>
+                </a>
+                <a class="brand-crumb" href="https://magikerwin.github.io/">KERWIN <span>/ CLUSTER</span></a>
+            </div>
+            <div class="top-nav">
+                <div class="view-switch" id="view-switch" role="tablist" aria-label="View mode">
+                    <button type="button" class="view-tab active" role="tab" aria-selected="true" id="tab-view-lab" data-view="lab">Lab</button>
+                    <button type="button" class="view-tab" role="tab" aria-selected="false" id="tab-view-report" data-view="report">Report</button>
+                </div>
+                <a class="nav-link" href="https://github.com/magikerwin/Image-Clustering-tf2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+        </nav>
+
+        <div id="view-lab" class="view-pane">
+            <section class="workbench-head" aria-label="MNIST Deep Image Clustering Lab">
+                <div class="head-row">
+                    <div>
+                        <span class="sec-kicker">01 · MNIST Deep Image Clustering Lab</span>
+                        <h1>How Unsupervised Representations Untangle Raw Pixels</h1>
+                        <p>Watch the exact same 400 held-out MNIST test digits glide from tangled 784-D pixel space (<strong>55.0% ACC</strong>) through a learned 10-D convolutional manifold (<strong>67.7% ACC</strong>, zero labels) to the supervised oracle ceiling (<strong>97.2%</strong>).</p>
+                    </div>
+                    <span id="data-status" class="status-badge loading" role="status" aria-live="polite">Loading data...</span>
+                </div>
+
+                <div class="selector-deck">
+                    <div class="selector-container">
+                        <span class="selector-label">Lens</span>
+                        <div class="tabs" id="lens-tabs" role="tablist" aria-label="Inspection lens">
+                            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-lens="morph">Morph</button>
+                            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lens="paradox">Paradox</button>
+                            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lens="sharpen">Sharpen</button>
+                        </div>
+                    </div>
+
+                    <div class="story-strip" aria-label="Guided story beats">
+                        <button type="button" class="story-beat" data-beat="paradox">1. Pixel Paradox</button>
+                        <button type="button" class="story-beat active" data-beat="morph">2. Untangle Manifold ▶</button>
+                        <button type="button" class="story-beat" data-beat="sharpen">3. KL Sharpening</button>
+                    </div>
+                </div>
+
+                <div class="intuition-banner" id="intuition-banner" aria-live="polite">
+                    <strong>Watch raw pixel distance break down:</strong> Press <strong>Play ▶</strong> or drag the scrub bar to watch 400 identical MNIST test digits untangle as a learned 10-D bottleneck replaces raw Euclidean pixel distance.
+                </div>
+            </section>
+
+            <main class="workbench-grid">
+                <section class="stage-card" aria-label="Clustering Visualization Stage">
+                    <div class="stage-top">
+                        <span class="stage-title" id="stage-title">Manifold Morph · 400 Held-Out MNIST Digits</span>
+                        <div class="telemetry-group">
+                            <span class="metric-pill" id="pill-primary">Raw Pixels · 784-D</span>
+                            <span class="metric-pill accent" id="pill-secondary">ACC 55.0%</span>
+                        </div>
+                    </div>
+                    <div class="canvas-frame">
+                        <canvas id="stage-canvas" width="760" height="540"></canvas>
+                    </div>
+                    <div class="stage-foot">
+                        <span class="stage-hint" id="stage-hint">Scrub from Raw Pixels (0) → Conv-AE (1) → DEC (2) → Supervised Oracle (3)</span>
+                        <div class="stage-legend" id="stage-legend"></div>
+                    </div>
+                </section>
+
+                <aside class="control-card" aria-label="Controls and Live Telemetry">
+                    <!-- Morph controls -->
+                    <div class="mode-panel" id="panel-morph">
+                        <div class="field-group">
+                            <div class="field-head-row">
+                                <span class="field-label">Manifold Progression</span>
+                                <button type="button" class="play-btn" id="morph-play-btn">Play ▶</button>
+                            </div>
+                            <input type="range" id="morph-slider" class="studio-slider" min="0" max="3" step="0.01" value="0" aria-label="Morph stage between Raw Pixels and Supervised Oracle" />
+                            <div class="stage-stops" id="morph-stops">
+                                <button type="button" class="contrast-btn active" data-stage="0">Raw</button>
+                                <button type="button" class="contrast-btn" data-stage="1">Conv-AE</button>
+                                <button type="button" class="contrast-btn" data-stage="2">DEC</button>
+                                <button type="button" class="contrast-btn" data-stage="3">Oracle</button>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">Highlight Digit Class</span>
+                            <div class="digit-row" id="digit-filter"></div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="toggle-row">
+                                <input type="checkbox" id="show-errors-toggle" />
+                                <span>Ring Unsupervised Errors (400-pt sample)</span>
+                            </label>
+                        </div>
+
+                        <hr class="panel-divider" />
+
+                        <div class="field-group">
+                            <span class="field-label">Active Stage Metrics (Full 10,000-Test Split)</span>
+                            <div class="stage-metrics" id="morph-metrics"></div>
+                        </div>
+                    </div>
+
+                    <!-- Paradox controls -->
+                    <div class="mode-panel" id="panel-paradox" hidden>
+                        <div class="field-group">
+                            <span class="field-label">Specimen #1078 · Real 28×28 MNIST Pixels</span>
+                            <div class="seg-row" id="paradox-toggle">
+                                <button type="button" class="contrast-btn active" data-pmode="l2">Raw L2 Distance</button>
+                                <button type="button" class="contrast-btn" data-pmode="recovery">DEC / IDEC Recovery</button>
+                            </div>
+                        </div>
+
+                        <div class="readout-box" id="paradox-readout">
+                            Loading MNIST specimen #1078...
+                        </div>
+
+                        <hr class="panel-divider" />
+
+                        <div class="field-group">
+                            <span class="field-label">Raw L2 Neighbor Comparison</span>
+                            <div class="stat-grid" id="paradox-stats"></div>
+                        </div>
+                    </div>
+
+                    <!-- Sharpen controls -->
+                    <div class="mode-panel" id="panel-sharpen" hidden>
+                        <div class="field-group">
+                            <div class="field-head-row">
+                                <label class="field-label" for="sharpen-slider">Target Exponent β</label>
+                                <span class="slider-val" id="sharpen-val">2.00</span>
+                            </div>
+                            <input type="range" id="sharpen-slider" class="studio-slider" min="1.0" max="3.0" step="0.05" value="2.0" />
+                            <div class="seg-row" id="sharpen-presets">
+                                <button type="button" class="contrast-btn" data-beta="1.0">Linear (β=1.0)</button>
+                                <button type="button" class="contrast-btn active" data-beta="2.0">DEC (β=2.0)</button>
+                                <button type="button" class="contrast-btn" data-beta="3.0">Sharp (β=3.0)</button>
+                            </div>
+                        </div>
+
+                        <div class="readout-box" id="sharpen-readout">
+                            Computing Student-t sharpening from specimen #1078's exported probabilities...
+                        </div>
+
+                        <hr class="panel-divider" />
+
+                        <div class="field-group">
+                            <span class="field-label">Live Sharpening Telemetry (#1078)</span>
+                            <div class="stat-grid" id="sharpen-stats"></div>
+                        </div>
+                    </div>
+                </aside>
+            </main>
+
+            <section class="section-block" id="architecture">
+                <div class="section-header">
+                    <span class="sec-kicker">02 · Three Unsupervised Objectives</span>
+                    <h2>Reconstruction, Soft-Assignment Sharpening, and Contrastive Views</h2>
+                    <p>All unsupervised neural methods share the same compact 10-D latent dimension on 20,000 stratified MNIST training images (evaluated on the full 10,000-image test split).</p>
+                </div>
+
+                <div class="arch-grid">
+                    <article class="arch-card">
+                        <span class="arch-kicker">Symmetric strided CNN</span>
+                        <h3>Conv-Autoencoder</h3>
+                        <p>Compresses <code>28×28</code> images to an unconstrained linear 10-D vector (no ReLU clip) before running <code>k-Means++</code>.</p>
+                        <div class="arch-eq">L = mean((x − x̂)²) · <span class="sym-cyan">linear z ∈ ℝ¹⁰</span></div>
+                        <p class="arch-key">474K params · lifts ACC from 55.0% → <strong>62.5%</strong></p>
+                    </article>
+
+                    <article class="arch-card">
+                        <span class="arch-kicker teal">Student-t KL self-training</span>
+                        <h3>DEC &amp; IDEC</h3>
+                        <p>Computes soft Student-t assignments <code>q</code> and pulls them toward squared, frequency-normalized targets <code>p</code>. IDEC adds <code>γ · MSE</code> to anchor the manifold.</p>
+                        <div class="arch-eq"><span class="sym-teal">p<sub>ij</sub></span> ∝ q<sub>ij</sub>² / f<sub>j</sub> · L = KL(P ‖ Q) + <span class="sym-orange">γ · MSE</span></div>
+                        <p class="arch-key">DEC (γ=0): <strong>67.7% ACC</strong> · IDEC (γ=15): 67.6%</p>
+                    </article>
+
+                    <article class="arch-card">
+                        <span class="arch-kicker amber">Digit-safe NT-Xent</span>
+                        <h3>SimCLR-Lite</h3>
+                        <p>Uses random zoom-crop, contrast jitter, and <code>5×5</code> cutout (no flips that turn <code>6</code> into <code>9</code>) to align augmented views without labels.</p>
+                        <div class="arch-eq">l(i,j) = −log(e<sup>cos/τ</sup> / ∑<sub>k≠i</sub> e<sup>cos/τ</sup>)</div>
+                        <p class="arch-key"><span class="sym-orange">τ = 0.15</span> · 53.2% ACC (same-digit negatives)</p>
+                    </article>
+                </div>
+
+                <div class="section-cta-row">
+                    <button type="button" class="ghost-btn" data-goto-view="report">Read Report →</button>
+                </div>
+            </section>
+        </div>
+
+        <article id="view-report" class="view-pane report-sheet" hidden aria-label="Report">
+            <header class="report-hero">
+                <span class="sec-kicker">Report · MNIST Unsupervised Clustering Verification</span>
+                <h1>Why Raw Pixel Distance Fails — and What Recovers 67.7% Without Labels</h1>
+                <p>Seven clustering and representation baselines evaluated on identical MNIST splits (<code>train = 20,000</code> stratified, <code>test = 10,000</code> held-out, <code>latent_dim = 10</code>, <code>seed = 42</code>) using exact pure-NumPy Kuhn-Munkres Hungarian alignment, NMI, ARI, and Silhouette scores.</p>
+            </header>
+
+            <section class="report-section" id="report-leaderboard">
+                <div class="report-row">
+                    <div class="report-main">
+                        <span class="sec-kicker">01 · Failure Mode First</span>
+                        <h2>Raw Pixels Trap k-Means++ at 55.0% ACC</h2>
+                        <p>In raw 784-D Euclidean space, tiny stroke shifts overwhelm digit identity. On held-out test image <strong><code>#1078</code> (true digit <code>4</code>)</strong>, its nearest pixel-wise neighbor is an impostor <strong><code>9</code> (<code>#4918</code>, L2 = <code>5.235</code>)</strong>—closer than its nearest real <code>4</code> (<code>#3653</code>, L2 = <code>5.422</code>).</p>
+                        <p>Moving to a learned 10-D convolutional manifold lifts <code>Conv-AE</code> to <strong>62.5% ACC</strong>. Self-training with Student-t KL sharpening pushes <strong>DEC to 67.7% ACC / 0.7294 NMI</strong> (and <strong>IDEC to 67.6%</strong>), recovering specimen <code>#1078</code> with <code>q(4) = 0.594 → p(4) = 0.941</code>.</p>
+                    </div>
+                    <aside class="sidenote">
+                        <span class="sidenote-kicker">Why SimCLR-Lite Trails</span>
+                        <p>With <code>batch_size = 256</code> (512 views), instance-level <code>NT-Xent</code> treats ~50 same-digit images per batch as <em>negatives</em>, pulling identical classes apart around the hypersphere—unlike DEC's prototype clustering.</p>
+                    </aside>
+                </div>
+
+                <figure class="report-fig">
+                    <div class="fig-head">
+                        <span class="fig-title">7-method MNIST benchmark: Hungarian ACC, NMI, and Silhouette separation</span>
+                        <button type="button" class="fig-link-btn" id="open-paradox-lab-btn">Open in Lab ↗</button>
+                    </div>
+                    <div class="fig-split" id="fig-leaderboard"></div>
+                    <figcaption class="fig-caption">Plotted directly from assets/benchmark_results.json (full 10,000-image MNIST test split). Supervised Projector CNN serves as the oracle ceiling.</figcaption>
+                </figure>
+
+                <div class="table-scroll">
+                    <table class="bench-table" id="bench-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Supervision</th>
+                                <th class="num">ACC</th>
+                                <th class="num">NMI</th>
+                                <th class="num">ARI</th>
+                                <th class="num">Silhouette</th>
+                                <th class="num">Params</th>
+                                <th class="num">Infer ms</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="report-section" id="report-ablations">
+                <div class="report-row">
+                    <div class="report-main">
+                        <span class="sec-kicker">02 · Key Ablations</span>
+                        <h2>Bottleneck Dimension (10 vs. 16) and IDEC Reconstruction Anchor (γ = 15)</h2>
+                        <p>Two hyperparameter choices accounted for the largest unsupervised gains: shrinking <code>latent_dim</code> from <code>16 → 10</code> stopped extra dimensions from splitting digit <code>1</code> by slant/thickness (<strong>+10.9 pts ACC</strong> for DEC), and scaling IDEC's reconstruction weight <code>γ</code> from <code>1 → 15</code> matched KL magnitude so reconstruction MSE stayed anchored (<code>0.0163 → 0.0191</code>) instead of exploding 3× (<code>0.0129 → 0.0344</code>).</p>
+                    </div>
+                    <aside class="sidenote">
+                        <span class="sidenote-kicker">Linear Bottleneck</span>
+                        <p><code>ConvAutoencoder</code> uses <code>activation = None</code> on its 10-D layer so latent vectors spread across all quadrants instead of clipping onto the positive orthant before clustering.</p>
+                    </aside>
+                </div>
+
+                <figure class="report-fig">
+                    <div class="fig-head">
+                        <span class="fig-title">Latent dimension ablation (10 vs. 16) and IDEC reconstruction MSE stability</span>
+                    </div>
+                    <div class="fig-split" id="fig-ablations"></div>
+                    <figcaption class="fig-caption">Left: documented ablation runs comparing latent_dim=16 vs. 10. Right: real 15-epoch IDEC reconstruction MSE (γ=15) vs. DEC KL-only drift.</figcaption>
+                </figure>
+            </section>
+
+            <section class="report-section" id="report-curves">
+                <div class="report-row">
+                    <div class="report-main">
+                        <span class="sec-kicker">03 · Training Dynamics</span>
+                        <h2>15-Epoch Self-Training Accuracy and KL Divergence Curves</h2>
+                        <p>Starting from the exact same <code>Conv-AE</code> pretrained encoder (<code>~62.5%</code> epoch-0 ACC), both <code>DEC</code> and <code>IDEC</code> steadily climb over 15 epochs to <code>67.6–67.7%</code> while KL divergence drops smoothly after initial target sharpening.</p>
+                    </div>
+                    <aside class="sidenote">
+                        <span class="sidenote-kicker">No Labels Used</span>
+                        <p>Validation accuracy is logged solely for observation after each epoch—neither gradient update nor target distribution <code>P</code> ever reads a ground-truth label.</p>
+                    </aside>
+                </div>
+
+                <figure class="report-fig">
+                    <div class="fig-head">
+                        <span class="fig-title">DEC vs. IDEC evaluation ACC and KL divergence across 15 self-training epochs</span>
+                    </div>
+                    <div class="fig-split" id="fig-curves"></div>
+                    <figcaption class="fig-caption">Plotted directly from histories in assets/benchmark_results.json.</figcaption>
+                </figure>
+            </section>
+
+            <section class="report-section" id="report-audit">
+                <div class="report-row">
+                    <div class="report-main">
+                        <span class="sec-kicker">04 · Three 2021 Notebook Bugs Fixed &amp; Reproducible CLI</span>
+                        <h2>Auditing Legacy Projector Code Before Benchmarking</h2>
+                        <ul class="report-list">
+                            <li><strong>Broken Colab URLs:</strong> updated legacy <code>magikerwin1993/Image-Clustering-tf2</code> references to <code>magikerwin/Image-Clustering-tf2</code>.</li>
+                            <li><strong>Keras 3 <code>Sequential.input</code> crash:</strong> replaced <code>classifier.input</code> with an explicit Functional <code>Input</code> graph in <code>mnist_projector_with_model_fit.ipynb</code>.</li>
+                            <li><strong>Custom-loop eval bugs:</strong> changed <code>training=True</code> → <code>False</code> inside <code>eval_step</code> and split shared <code>acc_fn</code> into resettable <code>train_acc_fn</code> / <code>eval_acc_fn</code>.</li>
+                        </ul>
+                    </div>
+                    <aside class="sidenote">
+                        <span class="sidenote-kicker">Regression Guards</span>
+                        <p>11 automated tests in <code>tests/</code> lock down brute-force Hungarian optimality, k-Means++ determinism, Student-t gradients, NT-Xent symmetry, and end-to-end training smoke checks.</p>
+                    </aside>
+                </div>
+
+                <figure class="report-fig">
+                    <div class="fig-head">
+                        <span class="fig-title">Legacy 2021 notebook issues vs. verified Keras 3 benchmark pipeline</span>
+                    </div>
+                    <div class="fig-split" id="fig-audit"></div>
+                </figure>
+
+                <pre class="code-strip">pip install --no-deps -e .
+pytest -v
+python -m image_clustering.benchmark --dataset mnist --output-json assets/benchmark_results.json
+python3 image_clustering/export_studio.py --benchmark-json assets/benchmark_results.json --output-json web/data/mnist_studio.json</pre>
+            </section>
+        </article>
+
+        <footer class="studio-footer">
+            Built by <a href="https://magikerwin.github.io/">Kuan-Ying Huang (Kerwin)</a> ·
+            <a href="https://github.com/magikerwin/Image-Clustering-tf2" target="_blank" rel="noopener noreferrer">magikerwin/Image-Clustering-tf2</a>
+        </footer>
+    </div>
+
+    <script type="module" src="index.js?v=1"></script>
+</body>
+
+</html>
