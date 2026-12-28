@@ -1,4 +1,4 @@
-const DATA_URL = "./data/mnist_studio.json?v=1";
+const DATA_URL = "./data/mnist_studio.json?v=2";
 
 // Distinct, colorblind-friendly palette tuned for obsidian #101218 ground.
 const DIGIT_COLORS = [

@@ -7,7 +7,7 @@
     <title>Image-Clustering-tf2 | Kerwin Studio</title>
     <meta name="description" content="Interactive MNIST deep image clustering lab comparing Raw Pixels, Conv-Autoencoder, DEC, IDEC, SimCLR-Lite, and a supervised oracle." />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='%23232634' stroke='%23F1F5F9' stroke-opacity='0.18' stroke-width='2'/%3E%3Ccircle cx='21' cy='22' r='8' fill='%23FF5214' fill-opacity='0.22' stroke='%23FF5214' stroke-width='2'/%3E%3Ccircle cx='43' cy='25' r='8' fill='%2338BDF8' fill-opacity='0.2' stroke='%2338BDF8' stroke-width='2'/%3E%3Ccircle cx='32' cy='42' r='8' fill='%232DD4BF' fill-opacity='0.2' stroke='%232DD4BF' stroke-width='2'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css?v=1" />
+    <link rel="stylesheet" href="style.css?v=2" />
 </head>
 
 <body>
@@ -45,7 +45,7 @@
                     <button type="button" class="view-tab active" role="tab" aria-selected="true" id="tab-view-lab" data-view="lab">Lab</button>
                     <button type="button" class="view-tab" role="tab" aria-selected="false" id="tab-view-report" data-view="report">Report</button>
                 </div>
-                <a class="nav-link" href="https://github.com/magikerwin/Image-Clustering-tf2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a class="nav-link" href="https://github.com/magikerwin/image-clustering-tf2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
         </nav>
 
@@ -326,7 +326,7 @@
                         <span class="sec-kicker">04 · Three 2021 Notebook Bugs Fixed &amp; Reproducible CLI</span>
                         <h2>Auditing Legacy Projector Code Before Benchmarking</h2>
                         <ul class="report-list">
-                            <li><strong>Broken Colab URLs:</strong> updated legacy <code>magikerwin1993/Image-Clustering-tf2</code> references to <code>magikerwin/Image-Clustering-tf2</code>.</li>
+                            <li><strong>Broken Colab URLs:</strong> updated legacy <code>magikerwin1993/Image-Clustering-tf2</code> references to <code>magikerwin/image-clustering-tf2</code>.</li>
                             <li><strong>Keras 3 <code>Sequential.input</code> crash:</strong> replaced <code>classifier.input</code> with an explicit Functional <code>Input</code> graph in <code>mnist_projector_with_model_fit.ipynb</code>.</li>
                             <li><strong>Custom-loop eval bugs:</strong> changed <code>training=True</code> → <code>False</code> inside <code>eval_step</code> and split shared <code>acc_fn</code> into resettable <code>train_acc_fn</code> / <code>eval_acc_fn</code>.</li>
                         </ul>
@@ -353,11 +353,11 @@ python3 image_clustering/export_studio.py --benchmark-json assets/benchmark_resu
 
         <footer class="studio-footer">
             Built by <a href="https://magikerwin.github.io/">Kuan-Ying Huang (Kerwin)</a> ·
-            <a href="https://github.com/magikerwin/Image-Clustering-tf2" target="_blank" rel="noopener noreferrer">magikerwin/Image-Clustering-tf2</a>
+            <a href="https://github.com/magikerwin/image-clustering-tf2" target="_blank" rel="noopener noreferrer">magikerwin/image-clustering-tf2</a>
         </footer>
     </div>
 
-    <script type="module" src="index.js?v=1"></script>
+    <script type="module" src="index.js?v=2"></script>
 </body>
 
 </html>
