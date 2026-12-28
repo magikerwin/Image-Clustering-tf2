@@ -1,7 +1,7 @@
 # <img src="assets/logo.svg" width="28" height="28" align="absmiddle" alt="Image-Clustering-tf2" /> Deep Image Clustering in TensorFlow 2
 
-[![CI](https://github.com/magikerwin/Image-Clustering-tf2/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/Image-Clustering-tf2/actions/workflows/ci.yml)
-[**Lab →**](https://magikerwin.github.io/Image-Clustering-tf2/?v=1) · [**Report →**](https://magikerwin.github.io/Image-Clustering-tf2/?v=1#report)
+[![CI](https://github.com/magikerwin/image-clustering-tf2/actions/workflows/ci.yml/badge.svg)](https://github.com/magikerwin/image-clustering-tf2/actions/workflows/ci.yml)
+[**Lab →**](https://magikerwin.github.io/image-clustering-tf2/?v=2) · [**Report →**](https://magikerwin.github.io/image-clustering-tf2/?v=2#report)
 
 > Unofficial TensorFlow 2.16+ / Keras 3 implementations of unsupervised deep image clustering—Conv-Autoencoder, DEC, IDEC, and SimCLR-Lite—evaluated alongside pure-NumPy Hungarian accuracy, NMI, ARI, Silhouette, and a fixed TensorBoard Projector baseline on shared MNIST splits.
 
@@ -76,7 +76,7 @@ Measured on **MNIST** (`train = 20,000` stratified, `test = 10,000` full held-ou
 
 The original 2021 repository only trained a supervised classifier for TensorBoard Projector (zero clustering algorithms) and contained three silent issues:
 
-1. **Broken Colab URLs:** Both notebooks pointed to `magikerwin1993/Image-Clustering-tf2`; updated to `magikerwin/Image-Clustering-tf2`.
+1. **Broken Colab URLs:** Both notebooks pointed to `magikerwin1993/Image-Clustering-tf2`; updated to `magikerwin/image-clustering-tf2`.
 2. **Keras 3 `Sequential.input` crash:** `mnist_projector_with_model_fit.ipynb` called `tf.keras.Model(inputs=[classifier.input], ...)` on a `Sequential` model, which raises `AttributeError` in Keras 3. Replaced minimally with an explicit Functional `Input` graph.
 3. **Custom-loop evaluation bugs:** `mnist_projector_with_custom_loop.ipynb` ran `classifier(x, training=True)` inside `eval_step` (leaving Dropout active at test time), called a single shared `acc_fn` twice per eval batch, and never called `reset_state()` between splits or epochs. Split into `train_acc_fn` and `eval_acc_fn` with `training=False` and per-epoch resets.
 
@@ -127,9 +127,9 @@ Swap `--dataset fashion-mnist` to evaluate the exact same pipeline on Fashion-MN
 
 ## Colab Notebooks
 
-- [Deep Unsupervised Clustering Walkthrough (`notebooks/Deep_Image_Clustering_tf2.ipynb`)](https://colab.research.google.com/github/magikerwin/Image-Clustering-tf2/blob/main/notebooks/Deep_Image_Clustering_tf2.ipynb)
-- [MNIST Projector with `model.fit` (`mnist_projector_with_model_fit.ipynb`)](https://colab.research.google.com/github/magikerwin/Image-Clustering-tf2/blob/main/mnist_projector_with_model_fit.ipynb)
-- [MNIST Projector with Custom Loop (`mnist_projector_with_custom_loop.ipynb`)](https://colab.research.google.com/github/magikerwin/Image-Clustering-tf2/blob/main/mnist_projector_with_custom_loop.ipynb)
+- [Deep Unsupervised Clustering Walkthrough (`notebooks/Deep_Image_Clustering_tf2.ipynb`)](https://colab.research.google.com/github/magikerwin/image-clustering-tf2/blob/main/notebooks/Deep_Image_Clustering_tf2.ipynb)
+- [MNIST Projector with `model.fit` (`mnist_projector_with_model_fit.ipynb`)](https://colab.research.google.com/github/magikerwin/image-clustering-tf2/blob/main/mnist_projector_with_model_fit.ipynb)
+- [MNIST Projector with Custom Loop (`mnist_projector_with_custom_loop.ipynb`)](https://colab.research.google.com/github/magikerwin/image-clustering-tf2/blob/main/mnist_projector_with_custom_loop.ipynb)
 
 ## References
 
